@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InspireMe - Daily Quote & Background App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.8s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'bounce-gentle': 'bounceGentle 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        bounceGentle: {
+                            '0%, 100%': { transform: 'translateY(-5px)' },
+                            '50%': { transform: 'translateY(0)' },
+                        }
+                    },
+                    backdropBlur: {
+                        xs: '2px',
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="font-inter bg-gray-900 text-white overflow-x-hidden">
+
+    <!-- @COMPONENT: MainLayout -->
+    <div class="relative min-h-screen">
+        
+        <!-- Background Image Container -->
+        <!-- A breathtaking mountain sunrise with golden light piercing through peaks and valleys -->
+        <div id="background-container" class="fixed inset-0 transition-all duration-1000 ease-in-out">
+            <img id="background-image" 
+                 src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=1080" 
+                 alt="Inspiring mountain sunrise landscape" 
+                 class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black bg-opacity-30"></div>
+        </div>
+
+        <!-- @COMPONENT: Header Navigation -->
+        <header class="relative z-10 p-4 lg:p-6">
+            <nav class="flex items-center justify-between max-w-7xl mx-auto">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-violet-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-quote-left text-white text-lg"></i>
+                    </div>
+                    <h1 class="text-2xl font-bold text-white">InspireMe</h1>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <button class="text-white/80 hover:text-white transition-colors duration-200">
+                        <i class="fas fa-home mr-2"></i>Home
+                    </button>
+                    <button class="text-white/80 hover:text-white transition-colors duration-200">
+                        <i class="fas fa-heart mr-2"></i>Favorites
+                    </button>
+                    <button class="text-white/80 hover:text-white transition-colors duration-200">
+                        <i class="fas fa-search mr-2"></i>Browse
+                    </button>
+                    <button class="text-white/80 hover:text-white transition-colors duration-200">
+                        <i class="fas fa-cog mr-2"></i>Settings
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden text-white p-2">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </nav>
+
+            <!-- Mobile Navigation Drawer -->
+            <div id="mobile-menu" class="md:hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 transform translate-x-full transition-transform duration-300">
+                <div class="flex flex-col h-full">
+                    <div class="flex items-center justify-between p-6 border-b border-white/20">
+                        <h2 class="text-xl font-semibold text-white">Menu</h2>
+                        <button id="close-menu-btn" class="text-white p-2">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <nav class="flex-1 p-6">
+                        <div class="space-y-6">
+                            <a href="#" class="flex items-center text-white text-lg hover:text-indigo-400 transition-colors">
+                                <i class="fas fa-home w-6 mr-4"></i>Home
+                            </a>
+                            <a href="#" class="flex items-center text-white text-lg hover:text-indigo-400 transition-colors">
+                                <i class="fas fa-heart w-6 mr-4"></i>Favorites
+                            </a>
+                            <a href="#" class="flex items-center text-white text-lg hover:text-indigo-400 transition-colors">
+                                <i class="fas fa-search w-6 mr-4"></i>Browse
+                            </a>
+                            <a href="#" class="flex items-center text-white text-lg hover:text-indigo-400 transition-colors">
+                                <i class="fas fa-cog w-6 mr-4"></i>Settings
+                            </a>
+                        </div>
+                    </nav>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: Header Navigation -->
+
+        <!-- @COMPONENT: MainQuoteSection -->
+        <main class="relative z-10 flex items-center justify-center min-h-[calc(100vh-120px)] px-4">
+            <div class="max-w-4xl mx-auto text-center animate-fade-in">
+                
+                <!-- Daily Quote Card -->
+                <div class="backdrop-blur-md bg-white/10 rounded-3xl p-8 lg:p-12 border border-white/20 shadow-2xl">
+                    <!-- Quote Text -->
+                    <blockquote class="mb-8">
+                        <p id="quote-text" class="text-2xl lg:text-4xl font-light leading-relaxed text-white mb-6" data-bind="currentQuote.text">
+                            "The only way to do great work is to love what you do. Stay hungry, stay foolish, and never stop believing in yourself."
+                        </p>
+                        <footer class="text-lg lg:text-xl text-white/80 font-medium">
+                            — <cite id="quote-author" data-bind="currentQuote.author">Steve Jobs</cite>
+                        </footer>
+                    </blockquote>
+
+                    <!-- Quote Category Badge -->
+                    <div class="flex justify-center mb-8">
+                        <span id="quote-category" class="inline-flex items-center px-4 py-2 rounded-full bg-indigo-500/30 text-indigo-200 text-sm font-medium border border-indigo-400/30" data-bind="currentQuote.category">
+                            <i class="fas fa-tag mr-2"></i>Motivation
+                        </span>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+                        <!-- Refresh Quote -->
+                        <button id="refresh-btn" class="group flex items-center px-6 py-3 bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 rounded-xl text-white font-medium transition-all duration-200 transform hover:scale-105 shadow-lg">
+                            <i class="fas fa-sync-alt mr-2 group-hover:rotate-180 transition-transform duration-300"></i>
+                            New Quote
+                        </button>
+
+                        <!-- Favorite Button -->
+                        <button id="favorite-btn" class="group flex items-center px-6 py-3 bg-white/20 hover:bg-white/30 rounded-xl text-white font-medium transition-all duration-200 transform hover:scale-105 backdrop-blur-sm border border-white/30">
+                            <i class="far fa-heart mr-2 group-hover:fas group-hover:text-red-400 transition-all duration-200"></i>
+                            Favorite
+                        </button>
+
+                        <!-- Share Button -->
+                        <button id="share-btn" class="group flex items-center px-6 py-3 bg-white/20 hover:bg-white/30 rounded-xl text-white font-medium transition-all duration-200 transform hover:scale-105 backdrop-blur-sm border border-white/30">
+                            <i class="fas fa-share-alt mr-2 group-hover:rotate-12 transition-transform duration-200"></i>
+                            Share
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scroll Indicator -->
+                <div class="mt-16 animate-bounce-gentle">
+                    <i class="fas fa-chevron-down text-white/60 text-2xl"></i>
+                </div>
+            </div>
+        </main>
+        <!-- @END_COMPONENT: MainQuoteSection -->
+
+        <!-- @COMPONENT: ControlPanel -->
+        <section class="relative z-10 bg-gradient-to-t from-black/60 to-transparent py-16">
+            <div class="max-w-7xl mx-auto px-4">
+                
+                <!-- Search and Filter Section -->
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 lg:p-8 border border-white/20 animate-slide-up">
+                    <h2 class="text-2xl font-semibold text-white mb-6 text-center lg:text-left">Discover More Inspiration</h2>
+                    
+                    <!-- Search Bar -->
+                    <div class="mb-6">
+                        <div class="relative max-w-md mx-auto lg:mx-0">
+                            <input type="text" id="search-input" placeholder="Search quotes..." 
+                                   class="w-full px-4 py-3 pl-12 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder-white/60 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50 transition-all duration-200">
+                            <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-white/60"></i>
+                        </div>
+                    </div>
+
+                    <!-- Category Filters -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-medium text-white text-center lg:text-left">Categories</h3>
+                        <div class="flex flex-wrap justify-center lg:justify-start gap-3">
+                            <!-- @MAP: categories.map(category => ( -->
+                            <button class="category-btn px-4 py-2 bg-white/20 hover:bg-indigo-500 rounded-lg text-white text-sm font-medium transition-all duration-200 border border-white/30 hover:border-indigo-400" data-category="all">
+                                All
+                            </button>
+                            <button class="category-btn px-4 py-2 bg-white/20 hover:bg-indigo-500 rounded-lg text-white text-sm font-medium transition-all duration-200 border border-white/30 hover:border-indigo-400" data-category="motivation">
+                                Motivation
+                            </button>
+                            <button class="category-btn px-4 py-2 bg-white/20 hover:bg-indigo-500 rounded-lg text-white text-sm font-medium transition-all duration-200 border border-white/30 hover:border-indigo-400" data-category="wisdom">
+                                Wisdom
+                            </button>
+                            <button class="category-btn px-4 py-2 bg-white/20 hover:bg-indigo-500 rounded-lg text-white text-sm font-medium transition-all duration-200 border border-white/30 hover:border-indigo-400" data-category="success">
+                                Success
+                            </button>
+                            <button class="category-btn px-4 py-2 bg-white/20 hover:bg-indigo-500 rounded-lg text-white text-sm font-medium transition-all duration-200 border border-white/30 hover:border-indigo-400" data-category="life">
+                                Life
+                            </button>
+                            <button class="category-btn px-4 py-2 bg-white/20 hover:bg-indigo-500 rounded-lg text-white text-sm font-medium transition-all duration-200 border border-white/30 hover:border-indigo-400" data-category="happiness">
+                                Happiness
+                            </button>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Panel -->
+                <div class="mt-8 bg-white/10 backdrop-blur-md rounded-2xl p-6 lg:p-8 border border-white/20 animate-slide-up">
+                    <h3 class="text-xl font-semibold text-white mb-6 text-center lg:text-left">Customize Experience</h3>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Font Size Control -->
+                        <div>
+                            <label class="block text-white text-sm font-medium mb-3">Font Size</label>
+                            <div class="flex items-center space-x-4">
+                                <span class="text-white/60 text-sm">A</span>
+                                <input type="range" id="font-size-slider" min="16" max="32" value="24" 
+                                       class="flex-1 h-2 bg-white/20 rounded-lg appearance-none cursor-pointer slider">
+                                <span class="text-white/60 text-lg">A</span>
+                            </div>
+                        </div>
+
+                        <!-- Overlay Opacity Control -->
+                        <div>
+                            <label class="block text-white text-sm font-medium mb-3">Background Overlay</label>
+                            <div class="flex items-center space-x-4">
+                                <i class="fas fa-eye text-white/60"></i>
+                                <input type="range" id="opacity-slider" min="0" max="80" value="30" 
+                                       class="flex-1 h-2 bg-white/20 rounded-lg appearance-none cursor-pointer slider">
+                                <i class="fas fa-eye-slash text-white/60"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Background Change Button -->
+                    <div class="mt-6 text-center lg:text-left">
+                        <button id="change-background-btn" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 rounded-xl text-white font-medium transition-all duration-200 transform hover:scale-105 shadow-lg">
+                            <i class="fas fa-image mr-2"></i>
+                            Change Background
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+        <!-- @END_COMPONENT: ControlPanel -->
+
+        <!-- @COMPONENT: FavoritesQuickView -->
+        <section class="relative z-10 py-16">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-white mb-4">Your Favorite Quotes</h2>
+                    <p class="text-white/80 text-lg">Quick access to your saved inspiration</p>
+                </div>
+
+                <!-- Favorites Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="favorites-grid">
+                    <!-- @MAP: favoriteQuotes.map(quote => ( -->
+                    <!-- Sample Favorite Quote Card -->
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                        <blockquote class="mb-4">
+                            <p class="text-white text-lg leading-relaxed mb-3" data-mock="true">
+                                "Success is not final, failure is not fatal: it is the courage to continue that counts."
+                            </p>
+                            <footer class="text-white/60">— Winston Churchill</footer>
+                        </blockquote>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-indigo-300 bg-indigo-500/20 px-2 py-1 rounded">Success</span>
+                            <button class="text-red-400 hover:text-red-300 transition-colors">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                        <blockquote class="mb-4">
+                            <p class="text-white text-lg leading-relaxed mb-3" data-mock="true">
+                                "The best time to plant a tree was 20 years ago. The second best time is now."
+                            </p>
+                            <footer class="text-white/60">— Chinese Proverb</footer>
+                        </blockquote>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-green-300 bg-green-500/20 px-2 py-1 rounded">Wisdom</span>
+                            <button class="text-red-400 hover:text-red-300 transition-colors">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                        <blockquote class="mb-4">
+                            <p class="text-white text-lg leading-relaxed mb-3" data-mock="true">
+                                "Happiness is not something ready made. It comes from your own actions."
+                            </p>
+                            <footer class="text-white/60">— Dalai Lama</footer>
+                        </blockquote>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-yellow-300 bg-yellow-500/20 px-2 py-1 rounded">Happiness</span>
+                            <button class="text-red-400 hover:text-red-300 transition-colors">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <div class="text-center mt-8">
+                    <button class="inline-flex items-center px-6 py-3 bg-white/20 hover:bg-white/30 rounded-xl text-white font-medium transition-all duration-200 transform hover:scale-105 backdrop-blur-sm border border-white/30">
+                        View All Favorites
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: FavoritesQuickView -->
+
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <!-- @COMPONENT: ShareModal -->
+    <div id="share-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-white rounded-2xl p-6 max-w-md w-full transform scale-95 transition-transform duration-300">
+            <div class="text-center mb-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Share This Quote</h3>
+                <p class="text-gray-600">Spread the inspiration with others</p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <button class="flex items-center justify-center p-4 bg-blue-500 hover:bg-blue-600 text-white rounded-xl transition-colors">
+                    <i class="fab fa-twitter text-xl mr-2"></i>
+                    Twitter
+                </button>
+                <button class="flex items-center justify-center p-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors">
+                    <i class="fab fa-facebook text-xl mr-2"></i>
+                    Facebook
+                </button>
+                <button class="flex items-center justify-center p-4 bg-blue-800 hover:bg-blue-900 text-white rounded-xl transition-colors">
+                    <i class="fab fa-linkedin text-xl mr-2"></i>
+                    LinkedIn
+                </button>
+                <button class="flex items-center justify-center p-4 bg-gray-600 hover:bg-gray-700 text-white rounded-xl transition-colors">
+                    <i class="fas fa-copy text-xl mr-2"></i>
+                    Copy Link
+                </button>
+            </div>
+            
+            <button id="close-share-modal" class="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl transition-colors">
+                Close
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ShareModal -->
+
+    <script>
+        (function() {
+            // Sample quote data
+            const quotes = [
+                {
+                    text: "The only way to do great work is to love what you do. Stay hungry, stay foolish, and never stop believing in yourself.",
+                    author: "Steve Jobs",
+                    category: "motivation"
+                },
+                {
+                    text: "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+                    author: "Winston Churchill",
+                    category: "success"
+                },
+                {
+                    text: "The best time to plant a tree was 20 years ago. The second best time is now.",
+                    author: "Chinese Proverb",
+                    category: "wisdom"
+                },
+                {
+                    text: "Happiness is not something ready made. It comes from your own actions.",
+                    author: "Dalai Lama",
+                    category: "happiness"
+                },
+                {
+                    text: "Life is what happens to you while you're busy making other plans.",
+                    author: "John Lennon",
+                    category: "life"
+                }
+            ];
+
+            // Background images
+            const backgrounds = [
+                {
+                    url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=1080",
+                    description: "Mountain sunrise with golden light"
+                },
+                {
+                    url: "https://images.unsplash.com/photo-1519904981063-b0cf448d479e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=1080",
+                    description: "Peaceful ocean sunset with warm colors"
+                },
+                {
+                    url: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=1080",
+                    description: "Mystical forest with sunbeams filtering through trees"
+                },
+                {
+                    url: "https://images.unsplash.com/photo-1518837695005-2083093ee35b?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=1080",
+                    description: "Serene mountain lake reflecting snow-capped peaks"
+                }
+            ];
+
+            let currentQuoteIndex = 0;
+            let currentBackgroundIndex = 0;
+
+            // DOM elements
+            const quoteText = document.getElementById('quote-text');
+            const quoteAuthor = document.getElementById('quote-author');
+            const quoteCategory = document.getElementById('quote-category');
+            const backgroundImage = document.getElementById('background-image');
+            const refreshBtn = document.getElementById('refresh-btn');
+            const favoriteBtn = document.getElementById('favorite-btn');
+            const shareBtn = document.getElementById('share-btn');
+            const shareModal = document.getElementById('share-modal');
+            const closeShareModal = document.getElementById('close-share-modal');
+            const changeBackgroundBtn = document.getElementById('change-background-btn');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const closeMenuBtn = document.getElementById('close-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const fontSizeSlider = document.getElementById('font-size-slider');
+            const opacitySlider = document.getElementById('opacity-slider');
+
+            // Initialize app
+            function init() {
+                displayQuote(currentQuoteIndex);
+                setupEventListeners();
+                // TODO: Load user preferences from localStorage
+                // TODO: Set up daily quote rotation timer
+            }
+
+            // Display quote
+            function displayQuote(index) {
+                const quote = quotes[index];
+                quoteText.textContent = `"${quote.text}"`;
+                quoteAuthor.textContent = quote.author;
+                quoteCategory.innerHTML = `<i class="fas fa-tag mr-2"></i>${quote.category.charAt(0).toUpperCase() + quote.category.slice(1)}`;
+            }
+
+            // Setup event listeners
+            function setupEventListeners() {
+                // Refresh quote
+                refreshBtn.addEventListener('click', function() {
+                    currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+                    displayQuote(currentQuoteIndex);
+                    // TODO: Add loading animation
+                });
+
+                // Favorite quote
+                favoriteBtn.addEventListener('click', function() {
+                    const icon = this.querySelector('i');
+                    if (icon.classList.contains('far')) {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas', 'text-red-400');
+                        // TODO: Save to favorites in localStorage
+                    } else {
+                        icon.classList.remove('fas', 'text-red-400');
+                        icon.classList.add('far');
+                        // TODO: Remove from favorites in localStorage
+                    }
+                });
+
+                // Share quote
+                shareBtn.addEventListener('click', function() {
+                    shareModal.classList.remove('opacity-0', 'pointer-events-none');
+                    shareModal.querySelector('div').classList.remove('scale-95');
+                });
+
+                // Close share modal
+                closeShareModal.addEventListener('click', function() {
+                    shareModal.classList.add('opacity-0', 'pointer-events-none');
+                    shareModal.querySelector('div').classList.add('scale-95');
+                });
+
+                // Change background
+                changeBackgroundBtn.addEventListener('click', function() {
+                    currentBackgroundIndex = (currentBackgroundIndex + 1) % backgrounds.length;
+                    const newBackground = backgrounds[currentBackgroundIndex];
+                    backgroundImage.src = newBackground.url;
+                    backgroundImage.alt = newBackground.description;
+                });
+
+                // Mobile menu
+                mobileMenuBtn.addEventListener('click', function() {
+                    mobileMenu.classList.remove('translate-x-full');
+                });
+
+                closeMenuBtn.addEventListener('click', function() {
+                    mobileMenu.classList.add('translate-x-full');
+                });
+
+                // Font size slider
+                fontSizeSlider.addEventListener('input', function() {
+                    const fontSize = this.value;
+                    quoteText.style.fontSize = `${fontSize}px`;
+                    // TODO: Save preference to localStorage
+                });
+
+                // Opacity slider
+                opacitySlider.addEventListener('input', function() {
+                    const opacity = this.value / 100;
+                    document.querySelector('#background-container .absolute').style.backgroundColor = `rgba(0, 0, 0, ${opacity})`;
+                    // TODO: Save preference to localStorage
+                });
+
+                // Category filter buttons
+                const categoryBtns = document.querySelectorAll('.category-btn');
+                categoryBtns.forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        // Remove active state from all buttons
+                        categoryBtns.forEach(b => {
+                            b.classList.remove('bg-indigo-500', 'border-indigo-400');
+                            b.classList.add('bg-white/20', 'border-white/30');
+                        });
+                        
+                        // Add active state to clicked button
+                        this.classList.remove('bg-white/20', 'border-white/30');
+                        this.classList.add('bg-indigo-500', 'border-indigo-400');
+                        
+                        // TODO: Filter quotes by category
+                    });
+                });
+            }
+
+            // Initialize the app
+            init();
+
+            // TODO: Implement search functionality
+            // TODO: Implement social sharing
+            // TODO: Implement data persistence
+            // TODO: Implement daily quote rotation
+            // TODO: Implement error handling for image loading
+        })();
+    </script>
+
+    <style>
+        /* Custom slider styles */
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #6366F1;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+        }
+
+        .slider::-moz-range-thumb {
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #6366F1;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Smooth animations */
+        * {
+            transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.6);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.8);
+        }
+    </style>
+</body>
+</html>
