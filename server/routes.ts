@@ -38,6 +38,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get random quote (for "New Quote" button)
+  app.get("/api/quotes/random", async (req, res) => {
+    try {
+      const quote = await storage.getRandomQuote();
+      if (!quote) {
+        return res.status(404).json({ error: "No quotes available" });
+      }
+      res.json(quote);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch random quote" });
+    }
+  });
+
   // Get specific quote
   app.get("/api/quotes/:id", async (req, res) => {
     try {

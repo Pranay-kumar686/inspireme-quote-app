@@ -26,9 +26,19 @@ export default function Home() {
   const queryClient = useQueryClient();
 
   // Fetch daily quote
-  const { data: dailyQuote, isLoading: isLoadingQuote, refetch: refetchQuote } = useQuery<Quote>({
+  const { data: dailyQuote, isLoading: isLoadingQuote } = useQuery<Quote>({
     queryKey: ["/api/quotes/daily"],
   });
+
+  // State for current displayed quote (can be daily or random)
+  const [currentQuote, setCurrentQuote] = useState<Quote | null>(null);
+
+  // Update current quote when daily quote loads
+  useEffect(() => {
+    if (dailyQuote) {
+      setCurrentQuote(dailyQuote);
+    }
+  }, [dailyQuote]);
 
   // Fetch user preferences
   const { data: preferences, isLoading: isLoadingPrefs } = useQuery<UserPreferences>({
@@ -61,12 +71,24 @@ export default function Home() {
     },
   });
 
-  const handleRefreshQuote = () => {
-    refetchQuote();
-    toast({
-      title: "New quote loaded!",
-      description: "Here's some fresh inspiration for you.",
-    });
+  const handleRefreshQuote = async () => {
+    try {
+      const response = await fetch('/api/quotes/random');
+      if (response.ok) {
+        const newQuote = await response.json();
+        setCurrentQuote(newQuote);
+        toast({
+          title: "New quote loaded!",
+          description: "Here's some fresh inspiration for you.",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to load new quote. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleToggleFavorite = (quoteId: string) => {
@@ -150,7 +172,7 @@ export default function Home() {
     );
   }
 
-  if (!dailyQuote) {
+  if (!currentQuote) {
     return (
       <div className="relative min-h-screen">
         <BackgroundContainer overlayOpacity={30} />
@@ -180,8 +202,8 @@ export default function Home() {
       <main className="relative z-10 flex items-center justify-center min-h-[calc(100vh-120px)] px-4">
         <div className="max-w-4xl mx-auto text-center">
           <QuoteCard
-            quote={dailyQuote}
-            isFavorite={isQuoteFavorite(dailyQuote.id)}
+            quote={currentQuote}
+            isFavorite={isQuoteFavorite(currentQuote.id)}
             onRefresh={handleRefreshQuote}
             onToggleFavorite={handleToggleFavorite}
             onShare={handleShare}
