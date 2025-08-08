@@ -1,5 +1,5 @@
 import React from "react";
-import { X, Twitter, Facebook, Linkedin, Copy, Check } from "lucide-react";
+import { X, Twitter, Facebook, Linkedin, Copy, Check, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -42,6 +42,79 @@ export function ShareModal({ isOpen, onClose, quote }: ShareModalProps) {
         variant: "destructive",
       });
     }
+  };
+
+  const downloadQuoteAsImage = () => {
+    // Create a canvas to generate the quote image
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d')!;
+    
+    // Set canvas size
+    canvas.width = 800;
+    canvas.height = 600;
+    
+    // Create gradient background
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gradient.addColorStop(0, '#667eea');
+    gradient.addColorStop(1, '#764ba2');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Add quote text
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 32px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    
+    // Word wrap for quote text
+    const words = quote.text.split(' ');
+    const lines = [];
+    let currentLine = '';
+    
+    for (const word of words) {
+      const testLine = currentLine + word + ' ';
+      const metrics = ctx.measureText(testLine);
+      if (metrics.width > canvas.width - 80 && currentLine !== '') {
+        lines.push(currentLine);
+        currentLine = word + ' ';
+      } else {
+        currentLine = testLine;
+      }
+    }
+    lines.push(currentLine);
+    
+    // Draw quote text
+    const startY = canvas.height / 2 - (lines.length * 20);
+    lines.forEach((line, i) => {
+      ctx.fillText(`"${i === 0 ? '' : ''}${line}${i === lines.length - 1 ? '"' : ''}`, canvas.width / 2, startY + (i * 40));
+    });
+    
+    // Add author
+    ctx.font = '24px Inter, sans-serif';
+    ctx.fillText(`— ${quote.author}`, canvas.width / 2, startY + (lines.length * 40) + 60);
+    
+    // Add branding
+    ctx.font = '16px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.fillText('InspireMe', canvas.width / 2, canvas.height - 40);
+    
+    // Download the image
+    canvas.toBlob((blob) => {
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `inspire-me-quote.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        toast({
+          title: "Image downloaded!",
+          description: "Quote image saved to your downloads.",
+        });
+      }
+    });
   };
 
   return (
@@ -92,6 +165,14 @@ export function ShareModal({ isOpen, onClose, quote }: ShareModalProps) {
                 Copy Link
               </>
             )}
+          </Button>
+          <Button
+            onClick={downloadQuoteAsImage}
+            variant="outline"
+            className="flex items-center justify-center p-4 bg-purple-100 hover:bg-purple-200 text-purple-800 rounded-xl transition-colors border-purple-300"
+          >
+            <Download className="w-5 h-5 mr-2" />
+            Download Image
           </Button>
         </div>
         

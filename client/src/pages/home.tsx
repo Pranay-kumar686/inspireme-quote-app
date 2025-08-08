@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Image, Palette } from "lucide-react";
+import { ChevronDown, Image, Palette, Moon, Sun, Plus, History } from "lucide-react";
 import { QuoteCard } from "@/components/quote-card";
 import { ShareModal } from "@/components/share-modal";
+import { CustomQuoteModal } from "@/components/custom-quote-modal";
 import { BackgroundContainer } from "@/components/background-container";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -15,6 +16,12 @@ import { apiRequest } from "@/lib/queryClient";
 export default function Home() {
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [quoteToShare, setQuoteToShare] = useState<Quote | null>(null);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [showCustomQuoteModal, setShowCustomQuoteModal] = useState(false);
+  const [localFontSize, setLocalFontSize] = useState(24);
+  const [localOpacity, setLocalOpacity] = useState(30);
+  const fontSizeTimeout = useRef<NodeJS.Timeout | null>(null);
+  const opacityTimeout = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -73,14 +80,53 @@ export default function Home() {
     setShareModalOpen(true);
   };
 
-  const handleFontSizeChange = (value: number[]) => {
-    const newSize = value[0].toString();
-    updatePreferencesMutation.mutate({ fontSize: newSize });
-  };
+  // Debounced handlers to prevent excessive API calls
+  const handleFontSizeChange = useCallback((value: number[]) => {
+    const newSize = value[0];
+    setLocalFontSize(newSize);
+    
+    // Clear existing timeout
+    if (fontSizeTimeout.current) {
+      clearTimeout(fontSizeTimeout.current);
+    }
+    
+    // Set new timeout
+    fontSizeTimeout.current = setTimeout(() => {
+      updatePreferencesMutation.mutate({ fontSize: newSize.toString() });
+    }, 300);
+  }, [updatePreferencesMutation]);
 
-  const handleOpacityChange = (value: number[]) => {
-    const newOpacity = value[0].toString();
-    updatePreferencesMutation.mutate({ overlayOpacity: newOpacity });
+  const handleOpacityChange = useCallback((value: number[]) => {
+    const newOpacity = value[0];
+    setLocalOpacity(newOpacity);
+    
+    // Clear existing timeout
+    if (opacityTimeout.current) {
+      clearTimeout(opacityTimeout.current);
+    }
+    
+    // Set new timeout
+    opacityTimeout.current = setTimeout(() => {
+      updatePreferencesMutation.mutate({ overlayOpacity: newOpacity.toString() });
+    }, 300);
+  }, [updatePreferencesMutation]);
+
+  // Sync local state with preferences
+  useEffect(() => {
+    if (preferences) {
+      setLocalFontSize(parseInt(preferences.fontSize || "24"));
+      setLocalOpacity(parseInt(preferences.overlayOpacity || "30"));
+    }
+  }, [preferences]);
+
+  // Theme toggle
+  const toggleTheme = () => {
+    setIsDarkMode(!isDarkMode);
+    document.documentElement.classList.toggle('dark');
+    toast({
+      title: `${isDarkMode ? 'Light' : 'Dark'} mode activated!`,
+      description: `Switched to ${isDarkMode ? 'light' : 'dark'} theme.`,
+    });
   };
 
   const changeBackground = () => {
@@ -121,7 +167,7 @@ export default function Home() {
   return (
     <div className="relative min-h-screen">
       <BackgroundContainer 
-        overlayOpacity={parseInt(preferences?.overlayOpacity || "30")} 
+        overlayOpacity={localOpacity} 
         onBackgroundChange={() => {
           toast({
             title: "Background changed!",
@@ -139,7 +185,7 @@ export default function Home() {
             onRefresh={handleRefreshQuote}
             onToggleFavorite={handleToggleFavorite}
             onShare={handleShare}
-            fontSize={parseInt(preferences?.fontSize || "24")}
+            fontSize={localFontSize}
           />
 
           {/* Scroll Indicator */}
@@ -158,7 +204,7 @@ export default function Home() {
               Customize Experience
             </h3>
             
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* Font Size Control */}
               <div>
                 <Label className="block text-white text-sm font-medium mb-3">
@@ -167,7 +213,7 @@ export default function Home() {
                 <div className="flex items-center space-x-4">
                   <span className="text-white/60 text-sm">A</span>
                   <Slider
-                    value={[parseInt(preferences?.fontSize || "24")]}
+                    value={[localFontSize]}
                     onValueChange={handleFontSizeChange}
                     min={16}
                     max={32}
@@ -186,7 +232,7 @@ export default function Home() {
                 <div className="flex items-center space-x-4">
                   <Palette className="text-white/60 w-4 h-4" />
                   <Slider
-                    value={[parseInt(preferences?.overlayOpacity || "30")]}
+                    value={[localOpacity]}
                     onValueChange={handleOpacityChange}
                     min={0}
                     max={80}
@@ -194,20 +240,60 @@ export default function Home() {
                     className="flex-1"
                   />
                   <span className="text-white/60 text-sm">
-                    {preferences?.overlayOpacity || "30"}%
+                    {localOpacity}%
                   </span>
                 </div>
               </div>
+
+              {/* Theme Toggle */}
+              <div>
+                <Label className="block text-white text-sm font-medium mb-3">
+                  Theme
+                </Label>
+                <Button
+                  onClick={toggleTheme}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:bg-white/10 border border-white/30"
+                >
+                  {isDarkMode ? (
+                    <>
+                      <Sun className="w-4 h-4 mr-2" />
+                      Light Mode
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="w-4 h-4 mr-2" />
+                      Dark Mode
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
 
-            {/* Background Change Button */}
-            <div className="mt-6 text-center lg:text-left">
+            {/* Action Buttons */}
+            <div className="mt-6 flex flex-wrap gap-4 justify-center lg:justify-start">
               <Button
                 onClick={changeBackground}
                 className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 rounded-xl text-white font-medium transition-all duration-200 transform hover:scale-105 shadow-lg"
               >
                 <Image className="w-4 h-4 mr-2" />
                 Change Background
+              </Button>
+              
+              <Button
+                onClick={() => setShowCustomQuoteModal(true)}
+                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 rounded-xl text-white font-medium transition-all duration-200 transform hover:scale-105 shadow-lg"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Custom Quote
+              </Button>
+
+              <Button
+                onClick={() => window.location.href = '/history'}
+                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl text-white font-medium transition-all duration-200 transform hover:scale-105 shadow-lg"
+              >
+                <History className="w-4 h-4 mr-2" />
+                Quote History
               </Button>
             </div>
           </div>
@@ -218,6 +304,11 @@ export default function Home() {
         isOpen={shareModalOpen}
         onClose={() => setShareModalOpen(false)}
         quote={quoteToShare}
+      />
+      
+      <CustomQuoteModal
+        isOpen={showCustomQuoteModal}
+        onClose={() => setShowCustomQuoteModal(false)}
       />
     </div>
   );

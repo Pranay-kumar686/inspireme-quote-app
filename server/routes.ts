@@ -24,10 +24,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get random quote for daily inspiration
+  // Get daily quote (same quote for the entire day)
   app.get("/api/quotes/daily", async (req, res) => {
     try {
-      const quote = await storage.getRandomQuote();
+      const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+      const quote = await storage.getDailyQuote(today);
       if (!quote) {
         return res.status(404).json({ error: "No quotes available" });
       }

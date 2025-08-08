@@ -8,6 +8,7 @@ export interface IStorage {
   getQuotesByCategory(category: string): Promise<Quote[]>;
   searchQuotes(query: string): Promise<Quote[]>;
   getRandomQuote(): Promise<Quote | undefined>;
+  getDailyQuote(date: string): Promise<Quote | undefined>;
   createQuote(quote: InsertQuote): Promise<Quote>;
   
   // User preferences
@@ -139,6 +140,26 @@ export class MemStorage implements IStorage {
     if (quotes.length === 0) return undefined;
     const randomIndex = Math.floor(Math.random() * quotes.length);
     return quotes[randomIndex];
+  }
+
+  async getDailyQuote(date: string): Promise<Quote | undefined> {
+    const quotes = Array.from(this.quotes.values());
+    if (quotes.length === 0) return undefined;
+    
+    // Use date as seed for consistent daily quote
+    const dateHash = this.hashCode(date);
+    const quoteIndex = Math.abs(dateHash) % quotes.length;
+    return quotes[quoteIndex];
+  }
+
+  private hashCode(str: string): number {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32bit integer
+    }
+    return hash;
   }
 
   async createQuote(insertQuote: InsertQuote): Promise<Quote> {

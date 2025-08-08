@@ -7,6 +7,7 @@ import { Header } from "@/components/header";
 import Home from "@/pages/home";
 import Favorites from "@/pages/favorites";
 import Browse from "@/pages/browse";
+import History from "@/pages/history";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -15,6 +16,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/favorites" component={Favorites} />
       <Route path="/browse" component={Browse} />
+      <Route path="/history" component={History} />
       <Route component={NotFound} />
     </Switch>
   );
