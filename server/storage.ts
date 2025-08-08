@@ -15,6 +15,10 @@ export interface IStorage {
   getUserPreferences(userId: string): Promise<UserPreferences | undefined>;
   updateUserPreferences(userId: string, preferences: Partial<InsertUserPreferences>): Promise<UserPreferences>;
   createUserPreferences(userId: string, preferences: InsertUserPreferences): Promise<UserPreferences>;
+  
+  // Quote viewing history
+  addViewedQuote(userId: string, quoteId: string): Promise<void>;
+  getViewedQuotes(userId: string): Promise<Quote[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -182,6 +186,7 @@ export class MemStorage implements IStorage {
       overlayOpacity: existing?.overlayOpacity || "30",
       lastDailyQuoteId: existing?.lastDailyQuoteId || null,
       lastDailyQuoteDate: existing?.lastDailyQuoteDate || null,
+      viewedQuotes: existing?.viewedQuotes || [],
       ...preferences
     };
     this.userPreferences.set(userId, updated);
@@ -196,10 +201,41 @@ export class MemStorage implements IStorage {
       overlayOpacity: "30",
       lastDailyQuoteId: null,
       lastDailyQuoteDate: null,
+      viewedQuotes: [],
       ...preferences
     };
     this.userPreferences.set(userId, userPrefs);
     return userPrefs;
+  }
+
+  async addViewedQuote(userId: string, quoteId: string): Promise<void> {
+    let preferences = await this.getUserPreferences(userId);
+    if (!preferences) {
+      preferences = await this.createUserPreferences(userId, { viewedQuotes: [] });
+    }
+    
+    const viewedQuotes = preferences.viewedQuotes || [];
+    // Add to beginning of array and limit to last 20 quotes
+    const updatedViewedQuotes = [quoteId, ...viewedQuotes.filter(id => id !== quoteId)].slice(0, 20);
+    
+    await this.updateUserPreferences(userId, { viewedQuotes: updatedViewedQuotes });
+  }
+
+  async getViewedQuotes(userId: string): Promise<Quote[]> {
+    const preferences = await this.getUserPreferences(userId);
+    if (!preferences || !preferences.viewedQuotes) {
+      return [];
+    }
+    
+    const viewedQuotes = [];
+    for (const quoteId of preferences.viewedQuotes) {
+      const quote = await this.getQuote(quoteId);
+      if (quote) {
+        viewedQuotes.push(quote);
+      }
+    }
+    
+    return viewedQuotes;
   }
 }
 

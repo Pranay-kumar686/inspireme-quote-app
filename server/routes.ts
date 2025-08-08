@@ -157,6 +157,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Track quote view
+  app.post("/api/preferences/:userId/view/:quoteId", async (req, res) => {
+    try {
+      const { userId, quoteId } = req.params;
+      await storage.addViewedQuote(userId, quoteId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to track quote view" });
+    }
+  });
+
+  // Get viewed quotes history
+  app.get("/api/preferences/:userId/history", async (req, res) => {
+    try {
+      const viewedQuotes = await storage.getViewedQuotes(req.params.userId);
+      res.json(viewedQuotes);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch quote history" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

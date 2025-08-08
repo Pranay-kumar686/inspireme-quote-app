@@ -33,12 +33,25 @@ export default function Home() {
   // State for current displayed quote (can be daily or random)
   const [currentQuote, setCurrentQuote] = useState<Quote | null>(null);
 
-  // Update current quote when daily quote loads
+  // Update current quote when daily quote loads and track view
   useEffect(() => {
     if (dailyQuote) {
       setCurrentQuote(dailyQuote);
+      // Track that this quote was viewed
+      fetch(`/api/preferences/${DEFAULT_USER_ID}/view/${dailyQuote.id}`, {
+        method: 'POST'
+      }).catch(console.error);
     }
   }, [dailyQuote]);
+
+  // Track view when current quote changes
+  useEffect(() => {
+    if (currentQuote && currentQuote !== dailyQuote) {
+      fetch(`/api/preferences/${DEFAULT_USER_ID}/view/${currentQuote.id}`, {
+        method: 'POST'
+      }).catch(console.error);
+    }
+  }, [currentQuote, dailyQuote]);
 
   // Fetch user preferences
   const { data: preferences, isLoading: isLoadingPrefs } = useQuery<UserPreferences>({

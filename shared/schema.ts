@@ -17,6 +17,7 @@ export const userPreferences = pgTable("user_preferences", {
   overlayOpacity: varchar("overlay_opacity").default("30"),
   lastDailyQuoteId: varchar("last_daily_quote_id"),
   lastDailyQuoteDate: timestamp("last_daily_quote_date"),
+  viewedQuotes: text("viewed_quotes").array().default([]),
 });
 
 export const insertQuoteSchema = createInsertSchema(quotes).omit({
